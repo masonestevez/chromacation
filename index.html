@@ -293,7 +293,7 @@ const CITIES = [
 const ZOOM = 8;
 const LAYER = "MODIS_Terra_CorrectedReflectance_TrueColor";
 const MAX_TRIES = 8;
-const MAX_GUESSES = 6;
+const MAX_GUESSES = 5;
 const WIN_KM = 250;
 const CANVAS_PX = 480;
 
@@ -309,7 +309,7 @@ const scoreEl = document.getElementById("score");
 const statsEl = document.getElementById("stats");
 const scoresBtn = document.getElementById("scoresBtn");
 
-let state = { streak: 0, best: 0, wins: 0, games: 0, dist: [0,0,0,0,0,0], firstKm: 0, firstN: 0 };
+let state = { streak: 0, best: 0, wins: 0, games: 0, dist: [0,0,0,0,0], firstKm: 0, firstN: 0 };
 let round = null;
 let guesses = [];
 let locked = true;
@@ -319,7 +319,9 @@ function loadState() {
   try {
     const raw = localStorage.getItem("chromacation-state") || localStorage.getItem("chromacity-state");
     if (raw) state = { ...state, ...JSON.parse(raw) };
-    if (!Array.isArray(state.dist) || state.dist.length !== 6) state.dist = [0,0,0,0,0,0];
+    if (!Array.isArray(state.dist)) state.dist = [];
+    while (state.dist.length < MAX_GUESSES) state.dist.push(0);
+    state.dist = state.dist.slice(0, MAX_GUESSES);
   } catch (e) {}
   paintScores();
 }
