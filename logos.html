@@ -515,11 +515,13 @@ function contentBox(img) {
       }
     }
   }
-  if (maxX < 0) return { sx: 0, sy: 0, sw: w, sh: h, ratio: w / h };
+  // Scan ran at (w x h); convert back to the image's natural pixel space
+  const kx = img.naturalWidth / w, ky = img.naturalHeight / h;
+  if (maxX < 0) return { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight };
   const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.06) + 1;
   const sx = Math.max(0, minX - pad), sy = Math.max(0, minY - pad);
   const sw = Math.min(w - sx, maxX - minX + pad * 2), sh = Math.min(h - sy, maxY - minY + pad * 2);
-  return { sx, sy, sw, sh };
+  return { sx: sx * kx, sy: sy * ky, sw: sw * kx, sh: sh * ky };
 }
 
 function sampleColors(img, box, n) {
