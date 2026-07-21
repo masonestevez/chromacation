@@ -427,7 +427,7 @@ const COMPANIES = [
 ["Petco","petco.com",1965,"Pet supplies"],
 ["Rolex","rolex.com",1905,"Watches"],
 ["Gucci","gucci.com",1921,"Luxury fashion"],
-["Louis Vuitton","louisvuitton.com",1854,"Luxury fashion"]
+["Louis Vuitton","louisvuitton.com",1854,"Luxury fashion"],
 ["Olive Garden","olivegarden.com",1982,"Restaurants"],
 ["Applebee's","applebees.com",1980,"Restaurants"],
 ["Chili's","chilis.com",1975,"Restaurants"],
@@ -941,6 +941,7 @@ function submitGuess(co) {
   countryEl.textContent = COUNTRY[round.co[0]] || "USA";
   }
   if (guesses.length === 2) industryEl.textContent = INDUSTRY_FIX[round.co[0]] || round.co[3];
+  input.focus();
 }
 
 function endRound(won) {
