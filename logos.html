@@ -198,6 +198,7 @@
       <div class="spin">ACQUIRING</div>
     </div>
     <div class="meta"><span class="label">FOUNDED</span><span class="val" id="founded">····</span></div>
+    <div class="meta"><span class="label">COUNTRY</span><span class="val" id="country">····</span></div>
     <div class="meta"><span class="label">INDUSTRY</span><span class="val" id="industry">····</span></div>
   </div>
 
@@ -427,7 +428,257 @@ const COMPANIES = [
 ["Rolex","rolex.com",1905,"Watches"],
 ["Gucci","gucci.com",1921,"Luxury fashion"],
 ["Louis Vuitton","louisvuitton.com",1854,"Luxury fashion"]
+["Olive Garden","olivegarden.com",1982,"Restaurants"],
+["Applebee's","applebees.com",1980,"Restaurants"],
+["Chili's","chilis.com",1975,"Restaurants"],
+["IHOP","ihop.com",1958,"Restaurants"],
+["Denny's","dennys.com",1953,"Restaurants"],
+["Outback Steakhouse","outback.com",1988,"Restaurants"],
+["Texas Roadhouse","texasroadhouse.com",1993,"Restaurants"],
+["Buffalo Wild Wings","buffalowildwings.com",1982,"Restaurants"],
+["Red Lobster","redlobster.com",1968,"Restaurants"],
+["Waffle House","wafflehouse.com",1955,"Restaurants"],
+["Cracker Barrel","crackerbarrel.com",1969,"Restaurants"],
+["Arby's","arbys.com",1964,"Fast food"],
+["Sonic","sonicdrivein.com",1953,"Fast food"],
+["Dairy Queen","dairyqueen.com",1940,"Fast food"],
+["Jack in the Box","jackinthebox.com",1951,"Fast food"],
+["Popeyes","popeyes.com",1972,"Fast food"],
+["Panda Express","pandaexpress.com",1983,"Fast food"],
+["Raising Cane's","raisingcanes.com",1996,"Fast food"],
+["Whataburger","whataburger.com",1950,"Fast food"],
+["White Castle","whitecastle.com",1921,"Fast food"],
+["Wingstop","wingstop.com",1994,"Fast food"],
+["Little Caesars","littlecaesars.com",1959,"Pizza"],
+["Ben & Jerry's","benjerry.com",1978,"Ice cream"],
+["Baskin-Robbins","baskinrobbins.com",1945,"Ice cream"],
+["Cold Stone Creamery","coldstonecreamery.com",1988,"Ice cream"],
+["Mountain Dew","mountaindew.com",1940,"Beverages"],
+["7UP","7up.com",1929,"Beverages"],
+["Snapple","snapple.com",1972,"Beverages"],
+["AriZona","drinkarizona.com",1992,"Beverages"],
+["Celsius","celsius.com",2004,"Energy drinks"],
+["Coors","coors.com",1873,"Beer"],
+["Corona","coronausa.com",1925,"Beer"],
+["Heineken","heineken.com",1864,"Beer"],
+["Guinness","guinness.com",1759,"Beer"],
+["Jack Daniel's","jackdaniels.com",1866,"Spirits"],
+["Jim Beam","jimbeam.com",1795,"Spirits"],
+["Pringles","pringles.com",1968,"Food & snacks"],
+["Cheetos","cheetos.com",1948,"Food & snacks"],
+["Snickers","snickers.com",1930,"Food & snacks"],
+["Skittles","skittles.com",1974,"Food & snacks"],
+["Pop-Tarts","poptarts.com",1964,"Food & snacks"],
+["Heinz","heinz.com",1869,"Food & snacks"],
+["Campbell's","campbells.com",1869,"Food & snacks"],
+["General Mills","generalmills.com",1928,"Food & snacks"],
+["Nestlé","nestle.com",1866,"Food & snacks"],
+["Aldi","aldi.us",1946,"Grocery"],
+["Publix","publix.com",1930,"Grocery"],
+["Safeway","safeway.com",1915,"Grocery"],
+["Wegmans","wegmans.com",1916,"Grocery"],
+["H-E-B","heb.com",1905,"Grocery"],
+["Dollar Tree","dollartree.com",1986,"Retail"],
+["Dollar General","dollargeneral.com",1939,"Retail"],
+["Ross","rossstores.com",1982,"Retail"],
+["Sam's Club","samsclub.com",1983,"Retail"],
+["Foot Locker","footlocker.com",1974,"Retail"],
+["Kohl's","kohls.com",1962,"Department stores"],
+["JCPenney","jcpenney.com",1902,"Department stores"],
+["Ace Hardware","acehardware.com",1924,"Home improvement"],
+["Dick's Sporting Goods","dickssportinggoods.com",1948,"Sporting goods"],
+["Bass Pro Shops","basspro.com",1972,"Sporting goods"],
+["Cabela's","cabelas.com",1961,"Sporting goods"],
+["REI","rei.com",1938,"Sporting goods"],
+["Wilson","wilson.com",1913,"Sporting goods"],
+["Callaway","callawaygolf.com",1982,"Sporting goods"],
+["AutoZone","autozone.com",1979,"Auto parts"],
+["O'Reilly Auto Parts","oreillyauto.com",1957,"Auto parts"],
+["Advance Auto Parts","advanceautoparts.com",1932,"Auto parts"],
+["NAPA","napaonline.com",1925,"Auto parts"],
+["Sephora","sephora.com",1970,"Cosmetics"],
+["Ulta","ulta.com",1990,"Cosmetics"],
+["Estée Lauder","esteelauder.com",1946,"Cosmetics"],
+["Maybelline","maybelline.com",1915,"Cosmetics"],
+["L'Oréal","loreal.com",1909,"Cosmetics"],
+["H&M","hm.com",1947,"Apparel"],
+["Zara","zara.com",1975,"Apparel"],
+["Uniqlo","uniqlo.com",1949,"Apparel"],
+["American Eagle","ae.com",1977,"Apparel"],
+["Abercrombie & Fitch","abercrombie.com",1892,"Apparel"],
+["Victoria's Secret","victoriassecret.com",1977,"Apparel"],
+["Calvin Klein","calvinklein.com",1968,"Apparel"],
+["Tommy Hilfiger","tommy.com",1985,"Apparel"],
+["Carhartt","carhartt.com",1889,"Apparel"],
+["Dickies","dickies.com",1922,"Apparel"],
+["Champion","champion.com",1919,"Apparel"],
+["Asics","asics.com",1949,"Footwear"],
+["Timberland","timberland.com",1973,"Footwear"],
+["Dr. Martens","drmartens.com",1947,"Footwear"],
+["Birkenstock","birkenstock.com",1774,"Footwear"],
+["UGG","ugg.com",1978,"Footwear"],
+["Brooks","brooksrunning.com",1914,"Footwear"],
+["Ray-Ban","ray-ban.com",1936,"Eyewear"],
+["Oakley","oakley.com",1975,"Eyewear"],
+["Warby Parker","warbyparker.com",2010,"Eyewear"],
+["Cadillac","cadillac.com",1902,"Automotive"],
+["Dodge","dodge.com",1900,"Automotive"],
+["GMC","gmc.com",1911,"Automotive"],
+["Buick","buick.com",1899,"Automotive"],
+["Chrysler","chrysler.com",1925,"Automotive"],
+["Kia","kia.com",1944,"Automotive"],
+["Hyundai","hyundai.com",1967,"Automotive"],
+["Mazda","mazdausa.com",1920,"Automotive"],
+["Lexus","lexus.com",1989,"Automotive"],
+["Acura","acura.com",1986,"Automotive"],
+["Volvo","volvocars.com",1927,"Automotive"],
+["Jaguar","jaguar.com",1935,"Automotive"],
+["Land Rover","landrover.com",1948,"Automotive"],
+["Bentley","bentleymotors.com",1919,"Automotive"],
+["Rolls-Royce","rolls-roycemotorcars.com",1906,"Automotive"],
+["Lamborghini","lamborghini.com",1963,"Automotive"],
+["Maserati","maserati.com",1914,"Automotive"],
+["Aston Martin","astonmartin.com",1913,"Automotive"],
+["Rivian","rivian.com",2009,"Automotive"],
+["Lucid","lucidmotors.com",2007,"Automotive"],
+["Alaska Airlines","alaskaair.com",1932,"Airlines"],
+["Spirit Airlines","spirit.com",1983,"Airlines"],
+["Frontier","flyfrontier.com",1994,"Airlines"],
+["Hawaiian Airlines","hawaiianairlines.com",1929,"Airlines"],
+["Emirates","emirates.com",1985,"Airlines"],
+["Lufthansa","lufthansa.com",1953,"Airlines"],
+["Ryanair","ryanair.com",1984,"Airlines"],
+["Hyatt","hyatt.com",1957,"Hotels"],
+["Motel 6","motel6.com",1962,"Hotels"],
+["Best Western","bestwestern.com",1946,"Hotels"],
+["Wyndham","wyndhamhotels.com",1981,"Hotels"],
+["Four Seasons","fourseasons.com",1960,"Hotels"],
+["Pixar","pixar.com",1986,"Entertainment"],
+["DreamWorks","dreamworks.com",1994,"Entertainment"],
+["Universal Pictures","universalpictures.com",1912,"Entertainment"],
+["Lionsgate","lionsgate.com",1997,"Entertainment"],
+["A24","a24films.com",2012,"Entertainment"],
+["CBS","cbs.com",1927,"Television"],
+["ABC","abc.com",1943,"Television"],
+["PBS","pbs.org",1969,"Television"],
+["Fox","fox.com",1986,"Television"],
+["Nickelodeon","nick.com",1979,"Television"],
+["Cartoon Network","cartoonnetwork.com",1992,"Television"],
+["National Geographic","nationalgeographic.com",1888,"Television"],
+["Peacock","peacocktv.com",2020,"Streaming"],
+["Crunchyroll","crunchyroll.com",2006,"Streaming"],
+["SiriusXM","siriusxm.com",1990,"Radio"],
+["iHeartRadio","iheart.com",2008,"Radio"],
+["Ubisoft","ubisoft.com",1986,"Gaming"],
+["Rockstar Games","rockstargames.com",1998,"Gaming"],
+["Bethesda","bethesda.net",1986,"Gaming"],
+["Blizzard","blizzard.com",1991,"Gaming"],
+["Valve","valvesoftware.com",1996,"Gaming"],
+["Riot Games","riotgames.com",2006,"Gaming"],
+["Capcom","capcom.com",1979,"Gaming"],
+["Konami","konami.com",1969,"Gaming"],
+["Atari","atari.com",1972,"Gaming"],
+["Razer","razer.com",2005,"Computer accessories"],
+["Logitech","logitech.com",1981,"Computer accessories"],
+["Corsair","corsair.com",1994,"Computer accessories"],
+["Philips","philips.com",1891,"Electronics"],
+["Toshiba","toshiba.com",1875,"Electronics"],
+["Nokia","nokia.com",1865,"Electronics"],
+["Motorola","motorola.com",1928,"Electronics"],
+["Vizio","vizio.com",2002,"Electronics"],
+["Casio","casio.com",1946,"Electronics"],
+["Xiaomi","mi.com",2010,"Electronics"],
+["Beats","beatsbydre.com",2006,"Audio"],
+["Sonos","sonos.com",2002,"Audio"],
+["Sennheiser","sennheiser.com",1945,"Audio"],
+["Skullcandy","skullcandy.com",2003,"Audio"],
+["Nikon","nikon.com",1917,"Cameras"],
+["Fujifilm","fujifilm.com",1934,"Cameras"],
+["DJI","dji.com",2006,"Cameras"],
+["Procter & Gamble","pg.com",1837,"Consumer goods"],
+["Colgate","colgate.com",1806,"Consumer goods"],
+["Clorox","clorox.com",1913,"Consumer goods"],
+["Kimberly-Clark","kimberly-clark.com",1872,"Consumer goods"],
+["Gillette","gillette.com",1901,"Consumer goods"],
+["Unilever","unilever.com",1929,"Consumer goods"],
+["Boeing","boeing.com",1916,"Aerospace"],
+["SpaceX","spacex.com",2002,"Aerospace"],
+["Lockheed Martin","lockheedmartin.com",1995,"Aerospace"],
+["Blue Origin","blueorigin.com",2000,"Aerospace"],
+["Airbus","airbus.com",1970,"Aerospace"],
+["Moderna","modernatx.com",2010,"Healthcare"],
+["Bayer","bayer.com",1863,"Healthcare"],
+["Novartis","novartis.com",1996,"Healthcare"],
+["Tiffany & Co.","tiffany.com",1837,"Luxury goods"],
+["Cartier","cartier.com",1847,"Luxury goods"],
+["Prada","prada.com",1913,"Luxury goods"],
+["Chanel","chanel.com",1910,"Luxury goods"],
+["Hermès","hermes.com",1837,"Luxury goods"],
+["Versace","versace.com",1978,"Luxury goods"],
+["Burberry","burberry.com",1856,"Luxury goods"],
+["Coach","coach.com",1941,"Luxury goods"],
+["Omega","omegawatches.com",1848,"Luxury goods"],
+["OpenAI","openai.com",2015,"Artificial intelligence"],
+["Anthropic","anthropic.com",2021,"Artificial intelligence"],
+["Craigslist","craigslist.org",1995,"Online services"],
+["Kickstarter","kickstarter.com",2009,"Online services"],
+["Indeed","indeed.com",2004,"Online services"],
+["Wikipedia","wikipedia.org",2001,"Online services"],
+["Discord","discord.com",2015,"Social media"],
+["WhatsApp","whatsapp.com",2009,"Social media"],
+["Tumblr","tumblr.com",2007,"Social media"],
+["X (Twitter)","x.com",2006,"Social media"]
 ];
+
+const INDUSTRY_FIX = {
+  "Apple":"Technology","Google":"Technology","Cisco":"Technology",
+  "Coinbase":"Financial services",
+  "DoorDash":"Delivery","Instacart":"Delivery",
+  "Spotify":"Streaming","YouTube":"Streaming","Twitch":"Streaming",
+  "Panera Bread":"Coffee & bakery","Starbucks":"Coffee & bakery",
+  "Dunkin'":"Coffee & bakery","Krispy Kreme":"Coffee & bakery",
+  "Gatorade":"Beverages",
+  "Hershey's":"Food & snacks","Oreo":"Food & snacks","Doritos":"Food & snacks",
+  "Lay's":"Food & snacks","Kellogg's":"Food & snacks","M&M's":"Food & snacks",
+  "Best Buy":"Retail","7-Eleven":"Retail","GameStop":"Retail","Staples":"Retail",
+  "Lululemon":"Apparel","Harley-Davidson":"Automotive",
+  "USPS":"Shipping",
+  "U-Haul":"Vehicle rental","Hertz":"Vehicle rental",
+  "ESPN":"Television","CNN":"Television",
+  "Garmin":"Wearables","Fitbit":"Wearables","Roku":"Electronics",
+  "3M":"Industrial","GE":"Industrial",
+  "John Deere":"Heavy machinery","Caterpillar":"Heavy machinery",
+  "Sherwin-Williams":"Home improvement",
+  "Yeti":"Outdoor gear","Stanley":"Outdoor gear",
+  "Zillow":"Online services","Yelp":"Online services",
+  "Pfizer":"Healthcare","Johnson & Johnson":"Healthcare",
+  "Rolex":"Luxury goods","Gucci":"Luxury goods","Louis Vuitton":"Luxury goods",
+};
+const COUNTRY = {
+  "Adidas":"Germany","Puma":"Germany","BMW":"Germany","Mercedes-Benz":"Germany",
+  "Porsche":"Germany","Volkswagen":"Germany",
+  "Toyota":"Japan","Honda":"Japan","Nissan":"Japan","Subaru":"Japan",
+  "Sony":"Japan","Panasonic":"Japan","Canon":"Japan","Nintendo":"Japan",
+  "Sega":"Japan","PlayStation":"Japan",
+  "Samsung":"South Korea","LG":"South Korea",
+  "Ferrari":"Italy","Gucci":"Italy",
+  "Louis Vuitton":"France","Rolex":"Switzerland",
+  "IKEA":"Sweden","Spotify":"Sweden","Red Bull":"Austria","Lego":"Denmark",
+  "Dyson":"UK","Reebok":"UK",
+  "Shopify":"Canada","Lululemon":"Canada","TikTok":"China","Nestlé":"Switzerland","Aldi":"Germany","Heineken":"Netherlands","Guinness":"Ireland",
+  "Corona":"Mexico","Sephora":"France","L'Oréal":"France","H&M":"Sweden","Zara":"Spain",
+  "Uniqlo":"Japan","Asics":"Japan","Dr. Martens":"UK","Birkenstock":"Germany",
+  "Kia":"South Korea","Hyundai":"South Korea","Mazda":"Japan","Lexus":"Japan","Acura":"Japan",
+  "Volvo":"Sweden","Jaguar":"UK","Land Rover":"UK","Bentley":"UK","Rolls-Royce":"UK",
+  "Lamborghini":"Italy","Maserati":"Italy","Aston Martin":"UK",
+  "Emirates":"UAE","Lufthansa":"Germany","Ryanair":"Ireland","Four Seasons":"Canada",
+  "Ubisoft":"France","Capcom":"Japan","Konami":"Japan","Logitech":"Switzerland",
+  "Philips":"Netherlands","Toshiba":"Japan","Nokia":"Finland","Casio":"Japan","Xiaomi":"China",
+  "Sennheiser":"Germany","Nikon":"Japan","Fujifilm":"Japan","DJI":"China","Unilever":"UK",
+  "Airbus":"France","Bayer":"Germany","Novartis":"Switzerland","Cartier":"France",
+  "Prada":"Italy","Chanel":"France","Hermès":"France","Versace":"Italy","Burberry":"UK",
+  "Omega":"Switzerland",
+};
 
 const MAX_GUESSES = 3;
 const MAX_TRIES = 6;
@@ -437,6 +688,7 @@ const mos = document.getElementById("mos");
 const gridbox = document.getElementById("gridbox");
 const logoimg = document.getElementById("logoimg");
 const foundedEl = document.getElementById("founded");
+const countryEl = document.getElementById("country");
 const industryEl = document.getElementById("industry");
 const statusEl = document.getElementById("status");
 const rowsEl = document.getElementById("rows");
@@ -632,6 +884,7 @@ async function newRound() {
   gridbox.classList.remove("revealed");
   gridbox.classList.add("loading");
   foundedEl.textContent = "····";
+  countryEl.textContent = "····";
   industryEl.textContent = "····";
   input.value = "";
   input.disabled = true;
@@ -683,9 +936,11 @@ function submitGuess(co) {
   if (guesses.length >= MAX_GUESSES) return endRound(false);
 
   drawMosaic();
-  if (guesses.length === 1) foundedEl.textContent = String(round.co[2]);
-  if (guesses.length === 2) industryEl.textContent = round.co[3];
-  input.focus();
+  if (guesses.length === 1) {
+  foundedEl.textContent = String(round.co[2]);
+  countryEl.textContent = COUNTRY[round.co[0]] || "USA";
+  }
+  if (guesses.length === 2) industryEl.textContent = INDUSTRY_FIX[round.co[0]] || round.co[3];
 }
 
 function endRound(won) {
@@ -693,7 +948,8 @@ function endRound(won) {
   input.disabled = true;
   state.games++;
   foundedEl.textContent = String(round.co[2]);
-  industryEl.textContent = round.co[3];
+  countryEl.textContent = COUNTRY[round.co[0]] || "USA";
+  industryEl.textContent = INDUSTRY_FIX[round.co[0]] || round.co[3];
   if (won) {
     state.wins++;
     state.streak++;
