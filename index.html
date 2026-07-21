@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#10141C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chromacation">
+<title>Chromacation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10141C;
+    --panel: #171D28;
+    --line: #232B3A;
+    --text: #E8E6DF;
+    --dim: #8A93A6;
+    --amber: #E0A458;
+    --green: #7FB069;
+    --red: #C4554D;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 32px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 span { color: var(--amber); }
+  .scores {
+    font-family: var(--mono); font-size: 12px; color: var(--dim);
+    display: flex; gap: 14px;
+    background: none; border: none; cursor: pointer; padding: 0;
+  }
+  .scores b { color: var(--text); font-weight: 500; }
+  .scores .streak b { color: var(--amber); }
+  .scores:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .panes { display: flex; gap: 10px; }
+  .pane { flex: 1; min-width: 0; }
+  .gridbox { position: relative; width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+  canvas.mos {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transition: opacity 0.5s ease;
+  }
+  .satimg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+  }
+  .panes.revealed canvas.mos { opacity: 0; }
+  .panes.revealed .satimg { opacity: 1; }
+
+  .meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; font-family: var(--mono); font-size: 11px;
+    gap: 8px;
+  }
+  .meta .label { color: var(--dim); letter-spacing: 0.08em; white-space: nowrap; }
+  .meta .date { color: var(--amber); font-weight: 500; text-align: right; }
+
+  .guessbar { position: relative; }
+  .guessbar input {
+    width: 100%;
+    font-family: var(--sans); font-size: 16px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 16px;
+  }
+  .guessbar input::placeholder { color: var(--dim); }
+  .guessbar input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .guessbar input:disabled { opacity: 0.45; }
+  .suggest {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    z-index: 10;
+    display: none;
+  }
+  .suggest.open { display: block; }
+  .suggest button {
+    display: flex; justify-content: space-between; align-items: baseline;
+    width: 100%;
+    font-family: var(--sans); font-size: 15px;
+    color: var(--text);
+    background: none; border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .suggest button .country { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .suggest button:hover, .suggest button.active { background: var(--line); }
+
+  .rows { display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto auto;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--mono); font-size: 13px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 44px;
+  }
+  .row.empty { border-style: dashed; opacity: 0.35; }
+  .row .n { color: var(--dim); font-size: 11px; }
+  .row .name { font-family: var(--sans); font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .arrow svg { display: block; width: 18px; height: 18px; }
+  .row .dist { text-align: right; min-width: 84px; }
+  .row.hot .dist, .row.hot .arrow { color: var(--green); }
+  .row.warm .dist, .row.warm .arrow { color: var(--amber); }
+  .row.cold .dist, .row.cold .arrow { color: var(--dim); }
+  .row.win { border-color: var(--green); background: rgba(127,176,105,0.12); }
+  .row.win .dist { color: var(--green); }
+
+  .stats { display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); font-size: 12px; }
+  .stats h2 { font-size: 11px; letter-spacing: 0.12em; color: var(--dim); font-weight: 500; margin-bottom: 2px; }
+  .bar { display: grid; grid-template-columns: 18px 1fr 34px; gap: 10px; align-items: center; }
+  .bar .lbl { color: var(--dim); }
+  .bar .track { height: 10px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--amber); border-radius: 3px; width: 0%; }
+  .bar.loss .fill { background: var(--red); }
+  .bar .ct { text-align: right; color: var(--text); }
+  .stats .foot { color: var(--dim); margin-top: 4px; }
+  .stats .foot b { color: var(--text); font-weight: 500; }
+
+  .status { min-height: 20px; font-family: var(--mono); font-size: 13px; text-align: center; color: var(--dim); }
+  .status.correct { color: var(--green); }
+  .status.wrong { color: var(--red); }
+
+  .next {
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em;
+    color: var(--bg); background: var(--amber);
+    border: none; border-radius: 8px;
+    padding: 13px 16px; cursor: pointer;
+    visibility: hidden;
+  }
+  .next:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .next.show { visibility: visible; }
+
+  footer { font-family: var(--mono); font-size: 10px; color: var(--dim); text-align: center; opacity: 0.7; }
+
+  .spin {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.12em;
+    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+  }
+  .panes.loading .spin { opacity: 1; }
+  .panes.loading canvas.mos { opacity: 0.25; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Chroma<span>cation</span></h1>
+    <button class="scores" id="scoresBtn" title="Show stats">
+      <span class="streak">streak <b id="streak">0</b></span>
+      <span>best <b id="best">0</b></span>
+      <span>won <b id="score">0/0</b></span>
+    </button>
+  </header>
+
+  <div class="card">
+    <div class="panes" id="panes"></div>
+  </div>
+
+  <div class="card stats" id="stats" hidden></div>
+
+  <div class="guessbar">
+    <input id="input" type="text" placeholder="Guess a city" autocomplete="off" spellcheck="false">
+    <div class="suggest" id="suggest"></div>
+  </div>
+
+  <div class="rows" id="rows"></div>
+
+  <div class="status" id="status"></div>
+
+  <button class="next" id="next">NEXT ROUND →</button>
+
+  <footer>Imagery: NASA GIBS · MODIS Terra · 250m true color · win within 250 km</footer>
+</div>
+
+<script>
+const CITIES = [
+["New York","USA",40.71,-74.01],["Los Angeles","USA",34.05,-118.24],["Chicago","USA",41.88,-87.63],
+["Houston","USA",29.76,-95.37],["Phoenix","USA",33.45,-112.07],["Philadelphia","USA",39.95,-75.17],
+["San Francisco","USA",37.77,-122.42],["Seattle","USA",47.61,-122.33],["Denver","USA",39.74,-104.99],
+["Miami","USA",25.76,-80.19],["Atlanta","USA",33.75,-84.39],["Boston","USA",42.36,-71.06],
+["Minneapolis","USA",44.98,-93.27],["New Orleans","USA",29.95,-90.07],["Las Vegas","USA",36.17,-115.14],
+["Salt Lake City","USA",40.76,-111.89],["Anchorage","USA",61.22,-149.90],["Honolulu","USA",21.31,-157.86],
+["Toronto","Canada",43.65,-79.38],["Montreal","Canada",45.50,-73.57],["Vancouver","Canada",49.28,-123.12],
+["Calgary","Canada",51.05,-114.07],["Winnipeg","Canada",49.90,-97.14],["Halifax","Canada",44.65,-63.58],
+["Mexico City","Mexico",19.43,-99.13],["Guadalajara","Mexico",20.67,-103.35],["Monterrey","Mexico",25.67,-100.31],
+["Havana","Cuba",23.11,-82.37],["Kingston","Jamaica",17.97,-76.79],["Guatemala City","Guatemala",14.63,-90.51],
+["Panama City","Panama",8.98,-79.52],["San José","Costa Rica",9.93,-84.08],["Bogotá","Colombia",4.71,-74.07],
+["Medellín","Colombia",6.25,-75.56],["Caracas","Venezuela",10.49,-66.88],["Quito","Ecuador",-0.18,-78.47],
+["Lima","Peru",-12.05,-77.04],["La Paz","Bolivia",-16.49,-68.12],["Santiago","Chile",-33.45,-70.67],
+["Buenos Aires","Argentina",-34.60,-58.38],["Montevideo","Uruguay",-34.90,-56.16],["Asunción","Paraguay",-25.26,-57.58],
+["São Paulo","Brazil",-23.55,-46.63],["Rio de Janeiro","Brazil",-22.91,-43.17],["Brasília","Brazil",-15.79,-47.88],
+["Salvador","Brazil",-12.97,-38.50],["Recife","Brazil",-8.05,-34.88],["Fortaleza","Brazil",-3.73,-38.53],
+["Manaus","Brazil",-3.12,-60.02],["Belém","Brazil",-1.46,-48.50],["Porto Alegre","Brazil",-30.03,-51.23],
+["London","UK",51.51,-0.13],["Manchester","UK",53.48,-2.24],["Edinburgh","UK",55.95,-3.19],
+["Dublin","Ireland",53.35,-6.26],["Paris","France",48.86,2.35],["Lyon","France",45.76,4.84],
+["Marseille","France",43.30,5.37],["Madrid","Spain",40.42,-3.70],["Barcelona","Spain",41.39,2.17],
+["Seville","Spain",37.39,-5.99],["Lisbon","Portugal",38.72,-9.14],["Porto","Portugal",41.15,-8.61],
+["Rome","Italy",41.90,12.50],["Milan","Italy",45.46,9.19],["Naples","Italy",40.85,14.27],
+["Palermo","Italy",38.12,13.36],["Athens","Greece",37.98,23.73],["Thessaloniki","Greece",40.64,22.94],
+["Berlin","Germany",52.52,13.40],["Munich","Germany",48.14,11.58],["Hamburg","Germany",53.55,9.99],
+["Frankfurt","Germany",50.11,8.68],["Amsterdam","Netherlands",52.37,4.90],["Brussels","Belgium",50.85,4.35],
+["Zurich","Switzerland",47.37,8.54],["Geneva","Switzerland",46.20,6.14],["Vienna","Austria",48.21,16.37],
+["Prague","Czechia",50.08,14.44],["Budapest","Hungary",47.50,19.04],["Warsaw","Poland",52.23,21.01],
+["Kraków","Poland",50.06,19.94],["Stockholm","Sweden",59.33,18.07],["Gothenburg","Sweden",57.71,11.97],
+["Oslo","Norway",59.91,10.75],["Copenhagen","Denmark",55.68,12.57],["Helsinki","Finland",60.17,24.94],
+["Reykjavik","Iceland",64.15,-21.94],["Riga","Latvia",56.95,24.11],["Vilnius","Lithuania",54.69,25.28],
+["Tallinn","Estonia",59.44,24.75],["Bucharest","Romania",44.43,26.10],["Sofia","Bulgaria",42.70,23.32],
+["Belgrade","Serbia",44.79,20.45],["Zagreb","Croatia",45.81,15.98],["Istanbul","Türkiye",41.01,28.98],
+["Ankara","Türkiye",39.93,32.87],["Izmir","Türkiye",38.42,27.14],["Moscow","Russia",55.76,37.62],
+["St Petersburg","Russia",59.93,30.34],["Kyiv","Ukraine",50.45,30.52],["Minsk","Belarus",53.90,27.57],
+["Cairo","Egypt",30.04,31.24],["Alexandria","Egypt",31.20,29.92],["Tripoli","Libya",32.89,13.19],
+["Tunis","Tunisia",36.81,10.18],["Algiers","Algeria",36.75,3.06],["Casablanca","Morocco",33.57,-7.59],
+["Marrakesh","Morocco",31.63,-7.99],["Dakar","Senegal",14.72,-17.47],["Bamako","Mali",12.64,-8.00],
+["Abidjan","Côte d'Ivoire",5.36,-4.01],["Accra","Ghana",5.60,-0.19],["Lagos","Nigeria",6.52,3.38],
+["Abuja","Nigeria",9.06,7.40],["Kano","Nigeria",12.00,8.52],["Douala","Cameroon",4.05,9.70],
+["Kinshasa","DR Congo",-4.44,15.27],["Luanda","Angola",-8.84,13.23],["Khartoum","Sudan",15.50,32.56],
+["Addis Ababa","Ethiopia",9.03,38.74],["Nairobi","Kenya",-1.29,36.82],["Mombasa","Kenya",-4.04,39.66],
+["Kampala","Uganda",0.35,32.58],["Dar es Salaam","Tanzania",-6.79,39.21],["Lusaka","Zambia",-15.39,28.32],
+["Harare","Zimbabwe",-17.83,31.05],["Johannesburg","South Africa",-26.20,28.05],["Cape Town","South Africa",-33.92,18.42],
+["Durban","South Africa",-29.86,31.02],["Antananarivo","Madagascar",-18.88,47.51],
+["Dubai","UAE",25.20,55.27],["Abu Dhabi","UAE",24.45,54.38],["Doha","Qatar",25.29,51.53],
+["Riyadh","Saudi Arabia",24.71,46.68],["Jeddah","Saudi Arabia",21.49,39.19],["Muscat","Oman",23.59,58.41],
+["Kuwait City","Kuwait",29.38,47.99],["Baghdad","Iraq",33.31,44.36],["Tehran","Iran",35.69,51.39],
+["Mashhad","Iran",36.30,59.61],["Tel Aviv","Israel",32.09,34.78],["Jerusalem","Israel",31.77,35.21],
+["Amman","Jordan",31.95,35.93],["Beirut","Lebanon",33.89,35.50],["Damascus","Syria",33.51,36.29],
+["Baku","Azerbaijan",40.41,49.87],["Tbilisi","Georgia",41.72,44.79],["Yerevan","Armenia",40.18,44.51],
+["Tashkent","Uzbekistan",41.30,69.24],["Almaty","Kazakhstan",43.24,76.89],["Astana","Kazakhstan",51.17,71.43],
+["Bishkek","Kyrgyzstan",42.87,74.59],["Kabul","Afghanistan",34.56,69.21],
+["Karachi","Pakistan",24.86,67.01],["Lahore","Pakistan",31.55,74.34],["Islamabad","Pakistan",33.69,73.06],
+["Delhi","India",28.61,77.21],["Mumbai","India",19.08,72.88],["Kolkata","India",22.57,88.36],
+["Chennai","India",13.08,80.27],["Bengaluru","India",12.97,77.59],["Hyderabad","India",17.39,78.49],
+["Ahmedabad","India",23.03,72.58],["Jaipur","India",26.91,75.79],["Dhaka","Bangladesh",23.81,90.41],
+["Chittagong","Bangladesh",22.36,91.78],["Colombo","Sri Lanka",6.93,79.85],["Kathmandu","Nepal",27.72,85.32],
+["Beijing","China",39.90,116.41],["Shanghai","China",31.23,121.47],["Guangzhou","China",23.13,113.26],
+["Shenzhen","China",22.54,114.06],["Chengdu","China",30.57,104.07],["Chongqing","China",29.56,106.55],
+["Wuhan","China",30.59,114.31],["Xi'an","China",34.34,108.94],["Harbin","China",45.80,126.53],
+["Hong Kong","China",22.32,114.17],["Taipei","Taiwan",25.03,121.57],["Seoul","South Korea",37.57,126.98],
+["Busan","South Korea",35.18,129.08],["Pyongyang","North Korea",39.04,125.76],["Tokyo","Japan",35.68,139.69],
+["Osaka","Japan",34.69,135.50],["Nagoya","Japan",35.18,136.91],["Sapporo","Japan",43.06,141.35],
+["Fukuoka","Japan",33.59,130.40],["Ulaanbaatar","Mongolia",47.89,106.91],
+["Hanoi","Vietnam",21.03,105.85],["Ho Chi Minh City","Vietnam",10.82,106.63],["Bangkok","Thailand",13.76,100.50],
+["Phnom Penh","Cambodia",11.56,104.92],["Vientiane","Laos",17.97,102.60],["Yangon","Myanmar",16.87,96.20],
+["Kuala Lumpur","Malaysia",3.14,101.69],["Singapore","Singapore",1.35,103.82],["Jakarta","Indonesia",-6.21,106.85],
+["Surabaya","Indonesia",-7.25,112.75],["Manila","Philippines",14.60,120.98],["Cebu","Philippines",10.32,123.89],
+["Sydney","Australia",-33.87,151.21],["Melbourne","Australia",-37.81,144.96],["Brisbane","Australia",-27.47,153.03],
+["Perth","Australia",-31.95,115.86],["Adelaide","Australia",-34.93,138.60],["Darwin","Australia",-12.46,130.84],
+["Auckland","New Zealand",-36.85,174.76],["Wellington","New Zealand",-41.29,174.78],["Christchurch","New Zealand",-43.53,172.64],
+["Suva","Fiji",-18.14,178.44],["Port Moresby","Papua New Guinea",-9.44,147.18]
+];
+
+const ZOOM = 8;
+const LAYER = "MODIS_Terra_CorrectedReflectance_TrueColor";
+const MAX_TRIES = 8;
+const MAX_GUESSES = 6;
+const WIN_KM = 250;
+const CANVAS_PX = 480;
+
+const panesEl = document.getElementById("panes");
+const statusEl = document.getElementById("status");
+const rowsEl = document.getElementById("rows");
+const input = document.getElementById("input");
+const suggestEl = document.getElementById("suggest");
+const nextBtn = document.getElementById("next");
+const streakEl = document.getElementById("streak");
+const bestEl = document.getElementById("best");
+const scoreEl = document.getElementById("score");
+const statsEl = document.getElementById("stats");
+const scoresBtn = document.getElementById("scoresBtn");
+
+let state = { streak: 0, best: 0, wins: 0, games: 0, dist: [0,0,0,0,0,0], firstKm: 0, firstN: 0 };
+let round = null;
+let guesses = [];
+let locked = true;
+let activeSuggest = -1;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("chromacation-state") || localStorage.getItem("chromacity-state");
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+    if (!Array.isArray(state.dist) || state.dist.length !== 6) state.dist = [0,0,0,0,0,0];
+  } catch (e) {}
+  paintScores();
+}
+function saveState() {
+  try { localStorage.setItem("chromacation-state", JSON.stringify(state)); } catch (e) {}
+}
+function paintScores() {
+  streakEl.textContent = state.streak;
+  bestEl.textContent = state.best;
+  scoreEl.textContent = state.wins + "/" + state.games;
+}
+
+function norm(s) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// ---------- imagery ----------
+
+function tileXY(lat, lon, z) {
+  const n = Math.pow(2, z);
+  const x = Math.floor((lon + 180) / 360 * n);
+  const rad = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
+  return [x, Math.max(0, Math.min(n - 1, y))];
+}
+function tileURL(lat, lon, dateStr) {
+  const [x, y] = tileXY(lat, lon, ZOOM);
+  return `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${LAYER}/default/${dateStr}/GoogleMapsCompatible_Level9/${ZOOM}/${y}/${x}.jpg`;
+}
+function fmtDate(dateStr) {
+  return new Date(dateStr + "T00:00:00Z").toLocaleDateString("en-US", {
+    month: "long", day: "numeric", year: "numeric", timeZone: "UTC"
+  });
+}
+const CUTOFF = () => Date.now() - 1000 * 60 * 60 * 24 * 45;
+function randomDate() {
+  const start = Date.UTC(2001, 0, 1);
+  return new Date(start + Math.random() * (CUTOFF() - start)).toISOString().slice(0, 10);
+}
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+function usable(img) {
+  const p = samplePixels(img, 16);
+  let cloud = 0, dark = 0;
+  for (let i = 0; i < 256; i++) {
+    const r = p[i*4], g = p[i*4+1], b = p[i*4+2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mn > 175 && mx - mn < 45) cloud++;   // bright and gray = cloud; deserts are warm-tinted
+    if (mx < 22) dark++;
+  }
+  return cloud / 256 < 0.35 && dark / 256 < 0.5;
+}
+function samplePixels(img, n) {
+  const cv = document.createElement("canvas");
+  cv.width = n; cv.height = n;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, n, n);
+  return ctx.getImageData(0, 0, n, n).data;
+}
+function sampleColors(img, n) {
+  const p = samplePixels(img, n);
+  const colors = [];
+  for (let i = 0; i < n * n; i++) colors.push([p[i*4], p[i*4+1], p[i*4+2]]);
+  return colors;
+}
+
+// ---------- geometry ----------
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, toR = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toR, dLon = (lon2 - lon1) * toR;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*toR) * Math.cos(lat2*toR) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  const toR = Math.PI / 180;
+  const y = Math.sin((lon2 - lon1) * toR) * Math.cos(lat2 * toR);
+  const x = Math.cos(lat1*toR) * Math.sin(lat2*toR) - Math.sin(lat1*toR) * Math.cos(lat2*toR) * Math.cos((lon2-lon1)*toR);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function fmtDist(km) {
+  const mi = km * 0.621371;
+  const f = v => v >= 1000 ? Math.round(v / 10) * 10 : Math.round(v);
+  return f(km).toLocaleString() + " km · " + f(mi).toLocaleString() + " mi";
+}
+function arrowSVG(deg) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${deg}deg)"><path d="M12 20V5"/><path d="M6 11l6-6 6 6"/></svg>`;
+}
+
+// ---------- rendering ----------
+
+// Misses so far decide how sharp the mosaic is
+function resolutionFor(misses) {
+  if (misses >= 4) return 8;
+  if (misses >= 2) return 5;
+  return 3;
+}
+
+function drawMosaic(pane, n) {
+  const ctx = pane.canvas.getContext("2d");
+  const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#10141C";
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, CANVAS_PX, CANVAS_PX);
+  const colors = sampleColors(pane.img, n);
+  const gap = n <= 3 ? 5 : n <= 5 ? 4 : 3;
+  const cell = (CANVAS_PX - gap * (n - 1)) / n;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const col = colors[r * n + c];
+      ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+      ctx.fillRect(c * (cell + gap), r * (cell + gap), cell, cell);
+    }
+  }
+}
+
+function renderMosaics() {
+  if (!round) return;
+  const n = resolutionFor(guesses.length);
+  round.panes.forEach(p => { if (p.img) drawMosaic(p, n); });
+}
+
+function buildPanes(count, labels) {
+  panesEl.innerHTML = "";
+  const panes = [];
+  for (let i = 0; i < count; i++) {
+    const pane = document.createElement("div");
+    pane.className = "pane";
+    pane.innerHTML = `
+      <div class="gridbox">
+        <canvas class="mos" width="${CANVAS_PX}" height="${CANVAS_PX}"></canvas>
+        <img class="satimg" alt="Satellite image" crossorigin="anonymous">
+        <div class="spin">ACQUIRING</div>
+      </div>
+      <div class="meta"><span class="label">${labels[i]}</span><span class="date">····</span></div>`;
+    panesEl.appendChild(pane);
+    panes.push({
+      el: pane,
+      canvas: pane.querySelector("canvas"),
+      imgEl: pane.querySelector(".satimg"),
+      dateEl: pane.querySelector(".date"),
+      img: null
+    });
+  }
+  return panes;
+}
+
+function paintRows() {
+  rowsEl.innerHTML = "";
+  for (let i = 0; i < MAX_GUESSES; i++) {
+    const g = guesses[i];
+    const row = document.createElement("div");
+    if (!g) {
+      row.className = "row empty";
+      row.innerHTML = `<span class="n">${i+1}</span><span></span><span></span><span></span>`;
+    } else if (g.win) {
+      row.className = "row win";
+      row.innerHTML = `<span class="n">${i+1}</span><span class="name">${g.city[0]}</span><span></span><span class="dist">${g.km < 1 ? "EXACT" : fmtDist(g.km)}</span>`;
+    } else {
+      const heat = g.km < 500 ? "hot" : g.km < 2000 ? "warm" : "cold";
+      row.className = "row " + heat;
+      row.innerHTML = `<span class="n">${i+1}</span><span class="name">${g.city[0]}</span><span class="arrow">${arrowSVG(g.bearing)}</span><span class="dist">${fmtDist(g.km)}</span>`;
+    }
+    rowsEl.appendChild(row);
+  }
+}
+
+function paintStats() {
+  const maxCt = Math.max(1, ...state.dist, state.games - state.wins);
+  const losses = state.games - state.wins;
+  let html = "<h2>WINS BY GUESS</h2>";
+  state.dist.forEach((ct, i) => {
+    html += `<div class="bar"><span class="lbl">${i+1}</span><div class="track"><div class="fill" style="width:${ct / maxCt * 100}%"></div></div><span class="ct">${ct}</span></div>`;
+  });
+  html += `<div class="bar loss"><span class="lbl">L</span><div class="track"><div class="fill" style="width:${losses / maxCt * 100}%"></div></div><span class="ct">${losses}</span></div>`;
+  const avg = state.firstN ? Math.round(state.firstKm / state.firstN) : null;
+  html += `<div class="foot">avg first guess: <b>${avg === null ? "·" : avg.toLocaleString() + " km"}</b> · games: <b>${state.games}</b></div>`;
+  statsEl.innerHTML = html;
+}
+
+// ---------- suggestions ----------
+
+function suggestions(q) {
+  const nq = norm(q);
+  if (!nq) return [];
+  const taken = new Set(guesses.map(g => g.city[0]));
+  const starts = [], contains = [];
+  for (const c of CITIES) {
+    if (taken.has(c[0])) continue;
+    const n = norm(c[0]);
+    if (n.startsWith(nq)) starts.push(c);
+    else if (n.includes(nq)) contains.push(c);
+  }
+  return starts.concat(contains).slice(0, 6);
+}
+function renderSuggest() {
+  const items = suggestions(input.value);
+  suggestEl.innerHTML = "";
+  activeSuggest = -1;
+  if (!items.length || locked) { suggestEl.classList.remove("open"); return; }
+  items.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span>${c[0]}</span><span class="country">${c[1]}</span>`;
+    b.addEventListener("click", () => submitGuess(c));
+    suggestEl.appendChild(b);
+  });
+  suggestEl.classList.add("open");
+}
+function closeSuggest() {
+  suggestEl.classList.remove("open");
+  activeSuggest = -1;
+}
+
+// ---------- game flow ----------
+
+async function fetchPane(pane) {
+  for (let t = 0; t < MAX_TRIES; t++) {
+    const dateStr = randomDate();
+    try {
+      const img = await loadImage(tileURL(round.answer[2], round.answer[3], dateStr));
+      const ok = usable(img);
+      pane.img = img;
+      pane.dateStr = dateStr;
+      if (ok) return true;
+    } catch (e) {}
+  }
+  return !!pane.img;   // accept a mediocre tile over none at all
+}
+
+async function newRound() {
+  locked = true;
+  guesses = [];
+  const answer = CITIES[Math.floor(Math.random() * CITIES.length)];
+  round = { answer, panes: [] };
+
+  nextBtn.classList.remove("show");
+  statusEl.textContent = "";
+  statusEl.className = "status";
+  panesEl.classList.remove("revealed");
+  panesEl.classList.add("loading");
+  input.value = "";
+  input.disabled = true;
+  closeSuggest();
+  paintRows();
+
+  round.panes = buildPanes(1, ["IMAGE DATE"]);
+  const ok = await fetchPane(round.panes[0]);
+
+  panesEl.classList.remove("loading");
+
+  if (!ok) {
+    statusEl.textContent = "Imagery unavailable. Skipping.";
+    setTimeout(newRound, 1200);
+    return;
+  }
+
+  round.panes.forEach(p => {
+    p.imgEl.src = p.img.src;
+    p.dateEl.textContent = fmtDate(p.dateStr);
+  });
+  renderMosaics();
+
+  locked = false;
+  input.disabled = false;
+  input.focus();
+}
+
+function submitGuess(city) {
+  if (locked || guesses.some(g => g.city === city)) return;
+  const a = round.answer;
+  const km = haversineKm(city[2], city[3], a[2], a[3]);
+  const win = km <= WIN_KM;
+  guesses.push({ city, km, bearing: bearingDeg(city[2], city[3], a[2], a[3]), win });
+  input.value = "";
+  closeSuggest();
+  paintRows();
+
+  if (win) return endRound(true);
+  if (guesses.length >= MAX_GUESSES) return endRound(false);
+  renderMosaics();   // sharpen after misses 2 and 4
+  input.focus();
+}
+
+function endRound(won) {
+  locked = true;
+  input.disabled = true;
+  state.games++;
+  if (guesses.length) { state.firstKm += guesses[0].km; state.firstN++; }
+  if (won) {
+    state.wins++;
+    state.streak++;
+    if (state.streak > state.best) state.best = state.streak;
+    state.dist[guesses.length - 1]++;
+    statusEl.textContent = "You won! I love you. " + round.answer[0] + ", " + round.answer[1] + ".";
+    statusEl.className = "status correct";
+  } else {
+    state.streak = 0;
+    statusEl.textContent = "It was " + round.answer[0] + ", " + round.answer[1] + ".";
+    statusEl.className = "status wrong";
+  }
+  paintScores();
+  saveState();
+  if (!statsEl.hidden) paintStats();
+  panesEl.classList.add("revealed");
+  nextBtn.classList.add("show");
+  nextBtn.focus();
+}
+
+// ---------- events ----------
+
+input.addEventListener("input", renderSuggest);
+input.addEventListener("keydown", e => {
+  const items = [...suggestEl.children];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!items.length) return;
+    activeSuggest = e.key === "ArrowDown"
+      ? (activeSuggest + 1) % items.length
+      : (activeSuggest - 1 + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle("active", i === activeSuggest));
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (activeSuggest >= 0 && items[activeSuggest]) { items[activeSuggest].click(); return; }
+    const cand = suggestions(input.value);
+    const exact = cand.find(c => norm(c[0]) === norm(input.value));
+    if (exact) submitGuess(exact);
+    else if (cand.length === 1) submitGuess(cand[0]);
+  } else if (e.key === "Escape") {
+    closeSuggest();
+  }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".guessbar")) closeSuggest();
+});
+scoresBtn.addEventListener("click", () => {
+  statsEl.hidden = !statsEl.hidden;
+  if (!statsEl.hidden) paintStats();
+});
+nextBtn.addEventListener("click", newRound);
+
+loadState();
+newRound();
+</script>
+</body>
+</html>
