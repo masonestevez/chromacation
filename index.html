@@ -144,6 +144,7 @@
   .row.win .dist { color: var(--green); }
 
   .stats { display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); font-size: 12px; }
+  .stats[hidden] { display: none; }
   .stats h2 { font-size: 11px; letter-spacing: 0.12em; color: var(--dim); font-weight: 500; margin-bottom: 2px; }
   .bar { display: grid; grid-template-columns: 18px 1fr 34px; gap: 10px; align-items: center; }
   .bar .lbl { color: var(--dim); }
@@ -200,7 +201,7 @@
   <div class="card stats" id="stats" hidden></div>
 
   <div class="guessbar">
-    <input id="input" type="text" placeholder="Guess a city" autocomplete="off" spellcheck="false">
+    <input id="input" type="text" name="chromacation-guess" placeholder="Guess a city" autocomplete="nope" autocorrect="off" autocapitalize="off" spellcheck="false">
     <div class="suggest" id="suggest"></div>
   </div>
 
