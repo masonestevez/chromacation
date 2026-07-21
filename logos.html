@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#10141C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brandacation">
+<title>Brandacation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10141C;
+    --panel: #171D28;
+    --line: #232B3A;
+    --text: #E8E6DF;
+    --dim: #8A93A6;
+    --amber: #E0A458;
+    --green: #7FB069;
+    --red: #C4554D;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 32px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 span { color: var(--amber); }
+  .scores {
+    font-family: var(--mono); font-size: 12px; color: var(--dim);
+    display: flex; gap: 14px;
+    background: none; border: none; cursor: pointer; padding: 0;
+  }
+  .scores b { color: var(--text); font-weight: 500; }
+  .scores .streak b { color: var(--amber); }
+  .scores:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .gridbox { position: relative; width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+  canvas.mos {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transition: opacity 0.5s ease;
+  }
+  .logoimg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #fff; padding: 10%;
+    opacity: 0; transition: opacity 0.5s ease; pointer-events: none;
+  }
+  .gridbox.revealed canvas.mos { opacity: 0; }
+  .gridbox.revealed .logoimg { opacity: 1; }
+
+  .meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; font-family: var(--mono); font-size: 11px; gap: 8px;
+  }
+  .meta .label { color: var(--dim); letter-spacing: 0.08em; white-space: nowrap; }
+  .meta .val { color: var(--amber); font-weight: 500; text-align: right; }
+
+  .setup { font-family: var(--mono); font-size: 12px; color: var(--dim); line-height: 1.7; }
+  .setup b { color: var(--amber); font-weight: 500; }
+  .setup code { color: var(--text); }
+
+  .guessbar { position: relative; }
+  .guessbar input {
+    width: 100%;
+    font-family: var(--sans); font-size: 16px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 16px;
+  }
+  .guessbar input::placeholder { color: var(--dim); }
+  .guessbar input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .guessbar input:disabled { opacity: 0.45; }
+  .suggest {
+    position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    z-index: 10;
+    display: none;
+  }
+  .suggest.open { display: block; }
+  .suggest button {
+    display: block;
+    width: 100%;
+    font-family: var(--sans); font-size: 15px;
+    color: var(--text);
+    background: none; border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .suggest button:hover, .suggest button.active { background: var(--line); }
+
+  .rows { display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    font-family: var(--mono); font-size: 13px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 44px;
+  }
+  .row.empty { border-style: dashed; opacity: 0.35; }
+  .row .n { color: var(--dim); font-size: 11px; }
+  .row .name { font-family: var(--sans); font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .mark { color: var(--red); }
+  .row.win { border-color: var(--green); background: rgba(127,176,105,0.12); }
+  .row.win .mark { color: var(--green); }
+
+  .stats { display: flex; flex-direction: column; gap: 8px; font-family: var(--mono); font-size: 12px; }
+  .stats[hidden] { display: none; }
+  .stats h2 { font-size: 11px; letter-spacing: 0.12em; color: var(--dim); font-weight: 500; margin-bottom: 2px; }
+  .bar { display: grid; grid-template-columns: 18px 1fr 34px; gap: 10px; align-items: center; }
+  .bar .lbl { color: var(--dim); }
+  .bar .track { height: 10px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--amber); border-radius: 3px; width: 0%; }
+  .bar.loss .fill { background: var(--red); }
+  .bar .ct { text-align: right; color: var(--text); }
+  .stats .foot { color: var(--dim); margin-top: 4px; }
+  .stats .foot b { color: var(--text); font-weight: 500; }
+
+  .status { min-height: 20px; font-family: var(--mono); font-size: 13px; text-align: center; color: var(--dim); }
+  .status.correct { color: var(--green); }
+  .status.wrong { color: var(--red); }
+
+  .next {
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em;
+    color: var(--bg); background: var(--amber);
+    border: none; border-radius: 8px;
+    padding: 13px 16px; cursor: pointer;
+    visibility: hidden;
+  }
+  .next:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .next.show { visibility: visible; }
+
+  footer { font-family: var(--mono); font-size: 10px; color: var(--dim); text-align: center; opacity: 0.7; }
+
+  .spin {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.12em;
+    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+  }
+  .gridbox.loading .spin { opacity: 1; }
+  .gridbox.loading canvas.mos { opacity: 0.25; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Brand<span>acation</span></h1>
+    <button class="scores" id="scoresBtn" title="Show stats">
+      <span class="streak">streak <b id="streak">0</b></span>
+      <span>best <b id="best">0</b></span>
+      <span>won <b id="score">0/0</b></span>
+    </button>
+  </header>
+
+  <div class="card">
+    <div class="gridbox" id="gridbox">
+      <canvas class="mos" id="mos" width="480" height="480"></canvas>
+      <img class="logoimg" id="logoimg" alt="Company logo" crossorigin="anonymous">
+      <div class="spin">ACQUIRING</div>
+    </div>
+    <div class="meta"><span class="label">FOUNDED</span><span class="val" id="founded">····</span></div>
+    <div class="meta"><span class="label">INDUSTRY</span><span class="val" id="industry">····</span></div>
+  </div>
+
+  <div class="card setup" id="setup" hidden></div>
+
+  <div class="card stats" id="stats" hidden></div>
+
+  <div class="guessbar">
+    <input id="input" type="text" name="brandacation-guess" placeholder="Guess a company" autocomplete="nope" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="suggest" id="suggest"></div>
+  </div>
+
+  <div class="rows" id="rows"></div>
+
+  <div class="status" id="status"></div>
+
+  <button class="next" id="next">NEXT ROUND →</button>
+
+  <footer>Logos: logo.dev · trademarks belong to their owners</footer>
+</div>
+
+<script>
+const LOGO_TOKEN = "pk_Qp6yg6wPQrCTrZryunpu2Q";
+
+// name, domain, founded, industry
+const COMPANIES = [
+["Apple","apple.com",1976,"Consumer electronics"],
+["Microsoft","microsoft.com",1975,"Software"],
+["Google","google.com",1998,"Internet"],
+["Amazon","amazon.com",1994,"E-commerce"],
+["Meta","meta.com",2004,"Social media"],
+["Netflix","netflix.com",1997,"Streaming"],
+["IBM","ibm.com",1911,"Technology"],
+["Intel","intel.com",1968,"Semiconductors"],
+["AMD","amd.com",1969,"Semiconductors"],
+["Nvidia","nvidia.com",1993,"Semiconductors"],
+["Oracle","oracle.com",1977,"Software"],
+["Adobe","adobe.com",1982,"Software"],
+["Salesforce","salesforce.com",1999,"Software"],
+["Dell","dell.com",1984,"Computers"],
+["HP","hp.com",1939,"Computers"],
+["Cisco","cisco.com",1984,"Networking"],
+["PayPal","paypal.com",1998,"Payments"],
+["Visa","visa.com",1958,"Payments"],
+["Mastercard","mastercard.com",1966,"Payments"],
+["American Express","americanexpress.com",1850,"Financial services"],
+["Chase","chase.com",1799,"Banking"],
+["Bank of America","bankofamerica.com",1904,"Banking"],
+["Wells Fargo","wellsfargo.com",1852,"Banking"],
+["Goldman Sachs","goldmansachs.com",1869,"Banking"],
+["Robinhood","robinhood.com",2013,"Financial services"],
+["Venmo","venmo.com",2009,"Payments"],
+["Coinbase","coinbase.com",2012,"Cryptocurrency"],
+["Geico","geico.com",1936,"Insurance"],
+["State Farm","statefarm.com",1922,"Insurance"],
+["Progressive","progressive.com",1937,"Insurance"],
+["Allstate","allstate.com",1931,"Insurance"],
+["Uber","uber.com",2009,"Ride-hailing"],
+["Lyft","lyft.com",2012,"Ride-hailing"],
+["Airbnb","airbnb.com",2008,"Travel"],
+["Expedia","expedia.com",1996,"Travel"],
+["DoorDash","doordash.com",2013,"Food delivery"],
+["Instacart","instacart.com",2012,"Grocery delivery"],
+["Zoom","zoom.com",2011,"Software"],
+["Slack","slack.com",2013,"Software"],
+["Dropbox","dropbox.com",2007,"Software"],
+["Spotify","spotify.com",2006,"Music streaming"],
+["YouTube","youtube.com",2005,"Video"],
+["Instagram","instagram.com",2010,"Social media"],
+["Snapchat","snapchat.com",2011,"Social media"],
+["TikTok","tiktok.com",2016,"Social media"],
+["Reddit","reddit.com",2005,"Social media"],
+["LinkedIn","linkedin.com",2002,"Social media"],
+["Pinterest","pinterest.com",2010,"Social media"],
+["Twitch","twitch.tv",2011,"Live streaming"],
+["eBay","ebay.com",1995,"E-commerce"],
+["Etsy","etsy.com",2005,"E-commerce"],
+["Shopify","shopify.com",2006,"E-commerce"],
+["GitHub","github.com",2008,"Software"],
+["McDonald's","mcdonalds.com",1955,"Fast food"],
+["Burger King","burgerking.com",1954,"Fast food"],
+["Wendy's","wendys.com",1969,"Fast food"],
+["KFC","kfc.com",1952,"Fast food"],
+["Taco Bell","tacobell.com",1962,"Fast food"],
+["Chipotle","chipotle.com",1993,"Fast food"],
+["Subway","subway.com",1965,"Fast food"],
+["Chick-fil-A","chick-fil-a.com",1967,"Fast food"],
+["In-N-Out","in-n-out.com",1948,"Fast food"],
+["Five Guys","fiveguys.com",1986,"Fast food"],
+["Shake Shack","shakeshack.com",2004,"Fast food"],
+["Domino's","dominos.com",1960,"Pizza"],
+["Pizza Hut","pizzahut.com",1958,"Pizza"],
+["Papa John's","papajohns.com",1984,"Pizza"],
+["Panera Bread","panerabread.com",1987,"Restaurants"],
+["Starbucks","starbucks.com",1971,"Coffee"],
+["Dunkin'","dunkindonuts.com",1950,"Coffee & donuts"],
+["Krispy Kreme","krispykreme.com",1937,"Donuts"],
+["Coca-Cola","coca-cola.com",1892,"Beverages"],
+["Pepsi","pepsi.com",1898,"Beverages"],
+["Dr Pepper","drpepper.com",1885,"Beverages"],
+["Gatorade","gatorade.com",1965,"Sports drinks"],
+["Red Bull","redbull.com",1987,"Energy drinks"],
+["Monster Energy","monsterenergy.com",2002,"Energy drinks"],
+["Budweiser","budweiser.com",1876,"Beer"],
+["Hershey's","hersheys.com",1894,"Chocolate"],
+["Oreo","oreo.com",1912,"Cookies"],
+["Doritos","doritos.com",1964,"Snacks"],
+["Lay's","lays.com",1932,"Snacks"],
+["Kellogg's","kelloggs.com",1906,"Cereal"],
+["M&M's","mms.com",1941,"Candy"],
+["Walmart","walmart.com",1962,"Retail"],
+["Target","target.com",1902,"Retail"],
+["Costco","costco.com",1983,"Retail"],
+["Home Depot","homedepot.com",1978,"Home improvement"],
+["Lowe's","lowes.com",1921,"Home improvement"],
+["Best Buy","bestbuy.com",1966,"Electronics retail"],
+["Kroger","kroger.com",1883,"Grocery"],
+["Whole Foods","wholefoodsmarket.com",1980,"Grocery"],
+["Trader Joe's","traderjoes.com",1967,"Grocery"],
+["7-Eleven","7-eleven.com",1927,"Convenience stores"],
+["CVS","cvs.com",1963,"Pharmacy"],
+["Walgreens","walgreens.com",1901,"Pharmacy"],
+["IKEA","ikea.com",1943,"Furniture"],
+["Wayfair","wayfair.com",2002,"Furniture"],
+["GameStop","gamestop.com",1984,"Gaming retail"],
+["Staples","staples.com",1986,"Office supplies"],
+["Macy's","macys.com",1858,"Department stores"],
+["Nordstrom","nordstrom.com",1901,"Department stores"],
+["Nike","nike.com",1964,"Apparel"],
+["Adidas","adidas.com",1949,"Apparel"],
+["Puma","puma.com",1948,"Apparel"],
+["Reebok","reebok.com",1958,"Apparel"],
+["New Balance","newbalance.com",1906,"Apparel"],
+["Under Armour","underarmour.com",1996,"Apparel"],
+["Converse","converse.com",1908,"Footwear"],
+["Vans","vans.com",1966,"Footwear"],
+["Crocs","crocs.com",2002,"Footwear"],
+["Skechers","skechers.com",1992,"Footwear"],
+["Levi's","levi.com",1853,"Apparel"],
+["Gap","gap.com",1969,"Apparel"],
+["Ralph Lauren","ralphlauren.com",1967,"Apparel"],
+["The North Face","thenorthface.com",1968,"Outdoor apparel"],
+["Patagonia","patagonia.com",1973,"Outdoor apparel"],
+["Columbia","columbia.com",1938,"Outdoor apparel"],
+["Lululemon","lululemon.com",1998,"Athletic apparel"],
+["Ford","ford.com",1903,"Automotive"],
+["Chevrolet","chevrolet.com",1911,"Automotive"],
+["Tesla","tesla.com",2003,"Automotive"],
+["Jeep","jeep.com",1941,"Automotive"],
+["Toyota","toyota.com",1937,"Automotive"],
+["Honda","honda.com",1948,"Automotive"],
+["BMW","bmw.com",1916,"Automotive"],
+["Mercedes-Benz","mercedes-benz.com",1926,"Automotive"],
+["Porsche","porsche.com",1931,"Automotive"],
+["Ferrari","ferrari.com",1947,"Automotive"],
+["Volkswagen","vw.com",1937,"Automotive"],
+["Subaru","subaru.com",1953,"Automotive"],
+["Nissan","nissanusa.com",1933,"Automotive"],
+["Harley-Davidson","harley-davidson.com",1903,"Motorcycles"],
+["Delta","delta.com",1925,"Airlines"],
+["United Airlines","united.com",1926,"Airlines"],
+["American Airlines","aa.com",1930,"Airlines"],
+["Southwest","southwest.com",1967,"Airlines"],
+["JetBlue","jetblue.com",1998,"Airlines"],
+["Marriott","marriott.com",1927,"Hotels"],
+["Hilton","hilton.com",1919,"Hotels"],
+["FedEx","fedex.com",1971,"Shipping"],
+["UPS","ups.com",1907,"Shipping"],
+["USPS","usps.com",1775,"Postal service"],
+["U-Haul","uhaul.com",1945,"Moving & storage"],
+["Hertz","hertz.com",1918,"Car rental"],
+["Disney","disney.com",1923,"Entertainment"],
+["Warner Bros","warnerbros.com",1923,"Entertainment"],
+["Paramount","paramount.com",1912,"Entertainment"],
+["HBO","hbo.com",1972,"Television"],
+["ESPN","espn.com",1979,"Sports media"],
+["CNN","cnn.com",1980,"News"],
+["NBC","nbc.com",1926,"Television"],
+["MTV","mtv.com",1981,"Television"],
+["Hulu","hulu.com",2007,"Streaming"],
+["Nintendo","nintendo.com",1889,"Gaming"],
+["PlayStation","playstation.com",1994,"Gaming"],
+["Xbox","xbox.com",2001,"Gaming"],
+["Sega","sega.com",1960,"Gaming"],
+["EA","ea.com",1982,"Gaming"],
+["Activision","activision.com",1979,"Gaming"],
+["Epic Games","epicgames.com",1991,"Gaming"],
+["Roblox","roblox.com",2004,"Gaming"],
+["Lego","lego.com",1932,"Toys"],
+["Mattel","mattel.com",1945,"Toys"],
+["Hasbro","hasbro.com",1923,"Toys"],
+["Sony","sony.com",1946,"Electronics"],
+["Samsung","samsung.com",1938,"Electronics"],
+["LG","lg.com",1947,"Electronics"],
+["Panasonic","panasonic.com",1918,"Electronics"],
+["Bose","bose.com",1964,"Audio"],
+["JBL","jbl.com",1946,"Audio"],
+["GoPro","gopro.com",2002,"Cameras"],
+["Canon","canon.com",1937,"Cameras"],
+["Kodak","kodak.com",1888,"Photography"],
+["Polaroid","polaroid.com",1937,"Photography"],
+["Garmin","garmin.com",1989,"GPS & wearables"],
+["Fitbit","fitbit.com",2007,"Wearables"],
+["Roku","roku.com",2002,"Streaming devices"],
+["Verizon","verizon.com",2000,"Telecom"],
+["AT&T","att.com",1885,"Telecom"],
+["T-Mobile","t-mobile.com",1994,"Telecom"],
+["Comcast","comcast.com",1963,"Telecom"],
+["3M","3m.com",1902,"Manufacturing"],
+["GE","ge.com",1892,"Industrial"],
+["John Deere","deere.com",1837,"Farm equipment"],
+["Caterpillar","caterpillar.com",1925,"Heavy equipment"],
+["Sherwin-Williams","sherwin-williams.com",1866,"Paint"],
+["Yeti","yeti.com",2006,"Outdoor gear"],
+["Stanley","stanley1913.com",1913,"Drinkware"],
+["Zillow","zillow.com",2006,"Real estate"],
+["Yelp","yelp.com",2004,"Reviews"],
+["Pfizer","pfizer.com",1849,"Pharmaceuticals"],
+["Johnson & Johnson","jnj.com",1886,"Healthcare"],
+["Peloton","onepeloton.com",2012,"Fitness"],
+["Planet Fitness","planetfitness.com",1992,"Fitness"],
+["Dyson","dyson.com",1991,"Appliances"],
+["KitchenAid","kitchenaid.com",1919,"Appliances"],
+["Whirlpool","whirlpool.com",1911,"Appliances"],
+["Chewy","chewy.com",2011,"Pet supplies"],
+["Petco","petco.com",1965,"Pet supplies"],
+["Rolex","rolex.com",1905,"Watches"],
+["Gucci","gucci.com",1921,"Luxury fashion"],
+["Louis Vuitton","louisvuitton.com",1854,"Luxury fashion"]
+];
+
+const MAX_GUESSES = 3;
+const MAX_TRIES = 6;
+const CANVAS_PX = 480;
+
+const mos = document.getElementById("mos");
+const gridbox = document.getElementById("gridbox");
+const logoimg = document.getElementById("logoimg");
+const foundedEl = document.getElementById("founded");
+const industryEl = document.getElementById("industry");
+const statusEl = document.getElementById("status");
+const rowsEl = document.getElementById("rows");
+const input = document.getElementById("input");
+const suggestEl = document.getElementById("suggest");
+const nextBtn = document.getElementById("next");
+const streakEl = document.getElementById("streak");
+const bestEl = document.getElementById("best");
+const scoreEl = document.getElementById("score");
+const statsEl = document.getElementById("stats");
+const scoresBtn = document.getElementById("scoresBtn");
+const setupEl = document.getElementById("setup");
+
+let state = { streak: 0, best: 0, wins: 0, games: 0, dist: [0,0,0] };
+let round = null;
+let guesses = [];
+let locked = true;
+let activeSuggest = -1;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("brandacation-state");
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+    if (!Array.isArray(state.dist)) state.dist = [];
+    while (state.dist.length < MAX_GUESSES) state.dist.push(0);
+    state.dist = state.dist.slice(0, MAX_GUESSES);
+  } catch (e) {}
+  paintScores();
+}
+function saveState() {
+  try { localStorage.setItem("brandacation-state", JSON.stringify(state)); } catch (e) {}
+}
+function paintScores() {
+  streakEl.textContent = state.streak;
+  bestEl.textContent = state.best;
+  scoreEl.textContent = state.wins + "/" + state.games;
+}
+function norm(s) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['''.&\s-]/g, "");
+}
+
+function logoURL(domain) {
+  return `https://img.logo.dev/${domain}?token=${LOGO_TOKEN}&size=256&format=png&retina=true`;
+}
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+// Bounding box of the actual mark, so mostly-empty logos still fill the grid
+function contentBox(img) {
+  const w = Math.min(img.naturalWidth, 256), h = Math.min(img.naturalHeight, 256);
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  let d;
+  try { d = ctx.getImageData(0, 0, w, h).data; }
+  catch (e) { throw new Error("taint"); }
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const a = d[i+3];
+      const nearWhite = d[i] > 245 && d[i+1] > 245 && d[i+2] > 245;
+      if (a > 16 && !nearWhite) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return { sx: 0, sy: 0, sw: w, sh: h, ratio: w / h };
+  const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.06) + 1;
+  const sx = Math.max(0, minX - pad), sy = Math.max(0, minY - pad);
+  const sw = Math.min(w - sx, maxX - minX + pad * 2), sh = Math.min(h - sy, maxY - minY + pad * 2);
+  return { sx, sy, sw, sh };
+}
+
+function sampleColors(img, box, n) {
+  const cv = document.createElement("canvas");
+  cv.width = n; cv.height = n;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, n, n);
+  ctx.drawImage(img, box.sx, box.sy, box.sw, box.sh, 0, 0, n, n);
+  const d = ctx.getImageData(0, 0, n, n).data;
+  const colors = [];
+  for (let i = 0; i < n * n; i++) colors.push([d[i*4], d[i*4+1], d[i*4+2]]);
+  return colors;
+}
+
+function resolutionFor(misses) {
+  if (misses >= 2) return 8;
+  if (misses >= 1) return 5;
+  return 3;
+}
+
+function drawMosaic() {
+  const n = resolutionFor(guesses.length);
+  const ctx = mos.getContext("2d");
+  const bg = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#10141C";
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, CANVAS_PX, CANVAS_PX);
+  const colors = sampleColors(round.img, round.box, n);
+  const gap = n <= 3 ? 5 : n <= 5 ? 4 : 3;
+  const cell = (CANVAS_PX - gap * (n - 1)) / n;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const col = colors[r * n + c];
+      ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+      ctx.fillRect(c * (cell + gap), r * (cell + gap), cell, cell);
+    }
+  }
+}
+
+function paintRows() {
+  rowsEl.innerHTML = "";
+  for (let i = 0; i < MAX_GUESSES; i++) {
+    const g = guesses[i];
+    const row = document.createElement("div");
+    if (!g) {
+      row.className = "row empty";
+      row.innerHTML = `<span class="n">${i+1}</span><span></span><span></span>`;
+    } else {
+      row.className = g.win ? "row win" : "row";
+      row.innerHTML = `<span class="n">${i+1}</span><span class="name">${g.co[0]}</span><span class="mark">${g.win ? "✓" : "✕"}</span>`;
+    }
+    rowsEl.appendChild(row);
+  }
+}
+
+function paintStats() {
+  const losses = state.games - state.wins;
+  const maxCt = Math.max(1, ...state.dist, losses);
+  let html = "<h2>WINS BY GUESS</h2>";
+  state.dist.forEach((ct, i) => {
+    html += `<div class="bar"><span class="lbl">${i+1}</span><div class="track"><div class="fill" style="width:${ct / maxCt * 100}%"></div></div><span class="ct">${ct}</span></div>`;
+  });
+  html += `<div class="bar loss"><span class="lbl">L</span><div class="track"><div class="fill" style="width:${losses / maxCt * 100}%"></div></div><span class="ct">${losses}</span></div>`;
+  html += `<div class="foot">games: <b>${state.games}</b></div>`;
+  statsEl.innerHTML = html;
+}
+
+function suggestions(q) {
+  const nq = norm(q);
+  if (!nq) return [];
+  const taken = new Set(guesses.map(g => g.co[0]));
+  const starts = [], contains = [];
+  for (const c of COMPANIES) {
+    if (taken.has(c[0])) continue;
+    const n = norm(c[0]);
+    if (n.startsWith(nq)) starts.push(c);
+    else if (n.includes(nq)) contains.push(c);
+  }
+  return starts.concat(contains).slice(0, 6);
+}
+function renderSuggest() {
+  const items = suggestions(input.value);
+  suggestEl.innerHTML = "";
+  activeSuggest = -1;
+  if (!items.length || locked) { suggestEl.classList.remove("open"); return; }
+  items.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c[0];
+    b.addEventListener("click", () => submitGuess(c));
+    suggestEl.appendChild(b);
+  });
+  suggestEl.classList.add("open");
+}
+function closeSuggest() {
+  suggestEl.classList.remove("open");
+  activeSuggest = -1;
+}
+
+async function newRound() {
+  locked = true;
+  guesses = [];
+  nextBtn.classList.remove("show");
+  statusEl.textContent = "";
+  statusEl.className = "status";
+  gridbox.classList.remove("revealed");
+  gridbox.classList.add("loading");
+  foundedEl.textContent = "····";
+  industryEl.textContent = "····";
+  input.value = "";
+  input.disabled = true;
+  closeSuggest();
+  paintRows();
+
+  let co = null, img = null, box = null;
+  for (let t = 0; t < MAX_TRIES; t++) {
+    co = COMPANIES[Math.floor(Math.random() * COMPANIES.length)];
+    try {
+      img = await loadImage(logoURL(co[1]));
+      box = contentBox(img);
+      break;
+    } catch (e) {
+      if (e.message === "taint") {
+        gridbox.classList.remove("loading");
+        statusEl.textContent = "Logo host blocked pixel access.";
+        return;
+      }
+      img = null;
+    }
+  }
+  gridbox.classList.remove("loading");
+
+  if (!img) {
+    statusEl.textContent = "Logos unavailable. Skipping.";
+    setTimeout(newRound, 1200);
+    return;
+  }
+
+  round = { co, img, box };
+  logoimg.src = img.src;
+  drawMosaic();
+
+  locked = false;
+  input.disabled = false;
+  input.focus();
+}
+
+function submitGuess(co) {
+  if (locked || guesses.some(g => g.co === co)) return;
+  const win = co === round.co;
+  guesses.push({ co, win });
+  input.value = "";
+  closeSuggest();
+  paintRows();
+
+  if (win) return endRound(true);
+  if (guesses.length >= MAX_GUESSES) return endRound(false);
+
+  drawMosaic();
+  if (guesses.length === 1) foundedEl.textContent = String(round.co[2]);
+  if (guesses.length === 2) industryEl.textContent = round.co[3];
+  input.focus();
+}
+
+function endRound(won) {
+  locked = true;
+  input.disabled = true;
+  state.games++;
+  foundedEl.textContent = String(round.co[2]);
+  industryEl.textContent = round.co[3];
+  if (won) {
+    state.wins++;
+    state.streak++;
+    if (state.streak > state.best) state.best = state.streak;
+    state.dist[guesses.length - 1]++;
+    statusEl.textContent = "You won! I love you. " + round.co[0] + ".";
+    statusEl.className = "status correct";
+  } else {
+    state.streak = 0;
+    statusEl.textContent = "It was " + round.co[0] + ".";
+    statusEl.className = "status wrong";
+  }
+  paintScores();
+  saveState();
+  if (!statsEl.hidden) paintStats();
+  gridbox.classList.add("revealed");
+  nextBtn.classList.add("show");
+  nextBtn.focus();
+}
+
+input.addEventListener("input", renderSuggest);
+input.addEventListener("keydown", e => {
+  const items = [...suggestEl.children];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!items.length) return;
+    activeSuggest = e.key === "ArrowDown"
+      ? (activeSuggest + 1) % items.length
+      : (activeSuggest - 1 + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle("active", i === activeSuggest));
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (activeSuggest >= 0 && items[activeSuggest]) { items[activeSuggest].click(); return; }
+    const cand = suggestions(input.value);
+    const exact = cand.find(c => norm(c[0]) === norm(input.value));
+    if (exact) submitGuess(exact);
+    else if (cand.length === 1) submitGuess(cand[0]);
+  } else if (e.key === "Escape") {
+    closeSuggest();
+  }
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".guessbar")) closeSuggest();
+});
+scoresBtn.addEventListener("click", () => {
+  statsEl.hidden = !statsEl.hidden;
+  if (!statsEl.hidden) paintStats();
+});
+nextBtn.addEventListener("click", newRound);
+
+loadState();
+if (!LOGO_TOKEN) {
+  setupEl.hidden = false;
+  setupEl.innerHTML = `<b>SETUP NEEDED</b><br>
+    1. Get a free publishable key at <code>logo.dev</code> (sign up, copy the pk_ key)<br>
+    2. Open this file and paste it into <code>LOGO_TOKEN</code> near the top of the script<br>
+    3. Re-upload. Publishable keys are safe to commit.`;
+  input.disabled = true;
+} else {
+  newRound();
+}
+</script>
+</body>
+</html>
